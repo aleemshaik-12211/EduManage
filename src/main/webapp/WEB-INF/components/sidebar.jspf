@@ -1,0 +1,64 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+<aside id="eduSidebar" class="sidebar">
+    <a href="${pageContext.request.contextPath}/dashboard" class="sidebar-brand">
+        <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        <span>
+            <span class="brand-title d-block">EduManage</span>
+            <span class="brand-subtitle d-block">Academic Suite</span>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <div class="nav-section-label">Overview</div>
+        <a href="${pageContext.request.contextPath}/dashboard"
+           class="sidebar-link ${activeNav eq 'dashboard' ? 'active' : ''}">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="nav-section-label">Academics</div>
+        <a href="${pageContext.request.contextPath}/students"
+           class="sidebar-link ${activeNav eq 'students' ? 'active' : ''}">
+            <i class="bi bi-people-fill"></i>
+            <span>Students</span>
+        </a>
+        <a href="${pageContext.request.contextPath}/departments"
+           class="sidebar-link ${activeNav eq 'departments' ? 'active' : ''}">
+            <i class="bi bi-building-fill"></i>
+            <span>Departments</span>
+        </a>
+        <a href="${pageContext.request.contextPath}/attendance"
+           class="sidebar-link ${activeNav eq 'attendance' ? 'active' : ''}">
+            <i class="bi bi-calendar2-check-fill"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="${pageContext.request.contextPath}/marks"
+           class="sidebar-link ${activeNav eq 'marks' ? 'active' : ''}">
+            <i class="bi bi-award-fill"></i>
+            <span>Marks &amp; Results</span>
+        </a>
+
+        <div class="nav-section-label">Analytics</div>
+        <a href="${pageContext.request.contextPath}/reports"
+           class="sidebar-link ${activeNav eq 'reports' ? 'active' : ''}">
+            <i class="bi bi-file-earmark-spreadsheet-fill"></i>
+            <span>Reports &amp; Export</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <div class="fw-semibold text-white small"><c:out value="${sessionScope.admin.fullName}"/></div>
+                <div class="text-secondary" style="font-size: 0.72rem;"><c:out value="${sessionScope.admin.role}"/></div>
+            </div>
+            <a href="${pageContext.request.contextPath}/logout"
+               class="btn btn-sm btn-outline-light border-0"
+               title="Sign Out"
+               aria-label="Sign Out">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</aside>
