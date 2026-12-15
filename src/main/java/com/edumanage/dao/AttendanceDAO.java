@@ -129,6 +129,49 @@ public class AttendanceDAO {
         }
     }
 
+    /**
+     * Atomically upserts a batch of attendance entries inside a single JDBC transaction.
+     */
+    public int upsertBatch(List<Attendance> entries) {
+        if (entries == null || entries.isEmpty()) {
+            return 0;
+        }
+        String sql = "INSERT INTO attendance (student_id, subject_id, attendance_date, status, remarks, recorded_by) "
+                + "VALUES (?, ?, ?, ?, ?, ?) "
+                + "ON DUPLICATE KEY UPDATE status = VALUES(status), remarks = VALUES(remarks), "
+                + "recorded_by = VALUES(recorded_by)";
+
+        try (Connection conn = DBConnection.getConnection()) {
+            boolean originalAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                for (Attendance attendance : entries) {
+                    ps.setInt(1, attendance.getStudentId());
+                    ps.setInt(2, attendance.getSubjectId());
+                    ps.setDate(3, attendance.getAttendanceDate());
+                    ps.setString(4, attendance.getStatus());
+                    ps.setString(5, attendance.getRemarks());
+                    if (attendance.getRecordedBy() != null) {
+                        ps.setInt(6, attendance.getRecordedBy());
+                    } else {
+                        ps.setNull(6, Types.INTEGER);
+                    }
+                    ps.addBatch();
+                }
+                int[] results = ps.executeBatch();
+                conn.commit();
+                return results.length;
+            } catch (SQLException ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(originalAutoCommit);
+            }
+        } catch (SQLException ex) {
+            throw new DataAccessException("Failed to save bulk attendance batch", ex);
+        }
+    }
+
     public boolean delete(int attendanceId) {
         String sql = "DELETE FROM attendance WHERE attendance_id = ?";
         try (Connection conn = DBConnection.getConnection();

@@ -16,6 +16,89 @@
         <%@ include file="/WEB-INF/components/navbar.jspf" %>
 
         <main class="workspace-content">
+            <!-- Batch Classroom Roll-Call (JDBC Transaction) -->
+            <div class="edu-card mb-4">
+                <div class="edu-card-header">
+                    <div>
+                        <h2 class="h6 fw-bold mb-0">
+                            <i class="bi bi-people-fill text-primary me-2"></i>Batch Classroom Roll-Call
+                        </h2>
+                        <span class="text-muted small">Saves multiple students atomically in a single JDBC transaction</span>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#bulkRollCallPanel" aria-expanded="false">
+                        <i class="bi bi-chevron-down me-1"></i>Toggle Batch Panel
+                    </button>
+                </div>
+                <div id="bulkRollCallPanel" class="collapse">
+                    <div class="edu-card-body">
+                        <form method="post" action="${pageContext.request.contextPath}/attendance" class="needs-validation" novalidate>
+                            <input type="hidden" name="action" value="bulk">
+                            <div class="row g-3 mb-3 align-items-end">
+                                <div class="col-12 col-md-5">
+                                    <label for="bulkSubjectId" class="form-label">Subject *</label>
+                                    <select id="bulkSubjectId" name="subjectId" class="form-select" required>
+                                        <option value="">Select subject...</option>
+                                        <c:forEach var="sub" items="${subjects}">
+                                            <option value="${sub.subjectId}">
+                                                <c:out value="${sub.subjectCode}"/> — <c:out value="${sub.subjectName}"/>
+                                            </option>
+                                        </c:forEach>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label for="bulkDate" class="form-label">Date *</label>
+                                    <input type="date" id="bulkDate" name="attendanceDate" class="form-control" value="${today}" required>
+                                </div>
+                                <div class="col-6 col-md-4 d-flex gap-2">
+                                    <button type="button" id="markAllPresentBtn" class="btn btn-outline-secondary flex-grow-1">
+                                        <i class="bi bi-check2-all me-1"></i>Select &amp; Mark All Present
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-cloud-upload-fill me-1"></i>Save Batch
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                                <table class="table edu-table table-sm align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th style="width: 40px;">
+                                            <input type="checkbox" id="bulkSelectAll" class="form-check-input" title="Select all students">
+                                        </th>
+                                        <th>Roll No.</th>
+                                        <th>Student</th>
+                                        <th>Dept</th>
+                                        <th style="width: 170px;">Status</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <c:forEach var="st" items="${students}">
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" class="form-check-input bulk-student-check" name="studentIds" value="${st.studentId}">
+                                            </td>
+                                            <td class="fw-semibold small"><c:out value="${st.rollNumber}"/></td>
+                                            <td class="small"><c:out value="${st.fullName}"/></td>
+                                            <td><span class="badge badge-soft-neutral"><c:out value="${st.departmentCode}"/></span></td>
+                                            <td>
+                                                <select name="status_${st.studentId}" class="form-select form-select-sm bulk-status-select">
+                                                    <option value="PRESENT">PRESENT</option>
+                                                    <option value="ABSENT">ABSENT</option>
+                                                    <option value="LATE">LATE</option>
+                                                    <option value="EXCUSED">EXCUSED</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             <div class="row g-3">
                 <!-- Mark Attendance Form -->
                 <div class="col-12 col-lg-4">

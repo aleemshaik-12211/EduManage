@@ -132,6 +132,52 @@
         updatePreview();
     }
 
+    function initHealthBadge() {
+        const badge = document.getElementById("systemHealthBadge");
+        const dot = document.getElementById("healthStatusDot");
+        const text = document.getElementById("healthStatusText");
+        if (!badge || !dot || !text) return;
+
+        fetch(badge.getAttribute("href"))
+            .then(function (resp) { return resp.json(); })
+            .then(function (data) {
+                if (data.status === "UP") {
+                    dot.className = "rounded-circle bg-success";
+                    text.textContent = "MySQL UP (" + data.latencyMs + "ms)";
+                } else {
+                    dot.className = "rounded-circle bg-danger";
+                    text.textContent = "DB Offline";
+                }
+            })
+            .catch(function () {
+                dot.className = "rounded-circle bg-warning";
+                text.textContent = "Health N/A";
+            });
+    }
+
+    function initBulkAttendanceHelpers() {
+        const selectAllCheckbox = document.getElementById("bulkSelectAll");
+        const markAllPresentBtn = document.getElementById("markAllPresentBtn");
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener("change", function () {
+                document.querySelectorAll(".bulk-student-check").forEach(function (cb) {
+                    cb.checked = selectAllCheckbox.checked;
+                });
+            });
+        }
+        if (markAllPresentBtn) {
+            markAllPresentBtn.addEventListener("click", function () {
+                document.querySelectorAll(".bulk-student-check").forEach(function (cb) {
+                    cb.checked = true;
+                });
+                if (selectAllCheckbox) selectAllCheckbox.checked = true;
+                document.querySelectorAll(".bulk-status-select").forEach(function (sel) {
+                    sel.value = "PRESENT";
+                });
+            });
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         initTheme();
         initSidebarDrawer();
@@ -139,5 +185,7 @@
         initDeleteModal();
         initFormValidation();
         initLiveMarksCalculator();
+        initHealthBadge();
+        initBulkAttendanceHelpers();
     });
 })();

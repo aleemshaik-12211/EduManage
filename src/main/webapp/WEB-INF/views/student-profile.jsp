@@ -16,11 +16,25 @@
         <%@ include file="/WEB-INF/components/navbar.jspf" %>
 
         <main class="workspace-content">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="print-only-header">
+                <div>
+                    <h2 class="h4 fw-bold mb-0">EduManage Academic Transcript</h2>
+                    <div class="small text-muted">Official Student Academic &amp; Attendance Statement</div>
+                </div>
+                <div class="text-end small">
+                    <div><strong>Roll No:</strong> <c:out value="${student.rollNumber}"/></div>
+                    <div><strong>Department:</strong> <c:out value="${student.departmentName}"/></div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 no-print">
                 <a href="${pageContext.request.contextPath}/students" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-arrow-left me-1"></i>Back to Directory
                 </a>
                 <div class="d-flex gap-2">
+                    <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-printer-fill me-1"></i>Print Transcript
+                    </button>
                     <a href="${pageContext.request.contextPath}/students?action=edit&id=${student.studentId}" class="btn btn-primary btn-sm">
                         <i class="bi bi-pencil-fill me-1"></i>Edit Profile
                     </a>
@@ -93,24 +107,34 @@
                 <!-- Summary Metrics + Marks -->
                 <div class="col-12 col-lg-7">
                     <div class="row g-3 mb-3">
-                        <div class="col-6">
-                            <div class="edu-card stat-card">
+                        <div class="col-12 col-sm-4">
+                            <div class="edu-card stat-card h-100">
                                 <div>
-                                    <div class="stat-label">Attendance Rate</div>
+                                    <div class="stat-label">Attendance</div>
                                     <div class="stat-value"><c:out value="${attendancePercentage}"/>%</div>
-                                    <div class="stat-meta"><c:out value="${attendanceSummary['TOTAL']}"/> sessions logged</div>
+                                    <div class="stat-meta"><c:out value="${attendanceSummary['TOTAL']}"/> session(s)</div>
                                 </div>
                                 <span class="stat-icon icon-emerald"><i class="bi bi-calendar2-check-fill"></i></span>
                             </div>
                         </div>
-                        <div class="col-6">
-                            <div class="edu-card stat-card">
+                        <div class="col-6 col-sm-4">
+                            <div class="edu-card stat-card h-100">
                                 <div>
-                                    <div class="stat-label">Average Score</div>
+                                    <div class="stat-label">Avg Score</div>
                                     <div class="stat-value"><c:out value="${avgMarksPercentage}"/>%</div>
-                                    <div class="stat-meta"><c:out value="${marks.size()}"/> exam record(s)</div>
+                                    <div class="stat-meta"><c:out value="${marks.size()}"/> exam(s)</div>
                                 </div>
                                 <span class="stat-icon icon-amber"><i class="bi bi-award-fill"></i></span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-4">
+                            <div class="edu-card stat-card h-100">
+                                <div>
+                                    <div class="stat-label">GPA (4.0)</div>
+                                    <div class="stat-value"><c:out value="${gpa}"/></div>
+                                    <div class="stat-meta">Cumulative GPA</div>
+                                </div>
+                                <span class="stat-icon icon-indigo"><i class="bi bi-mortarboard-fill"></i></span>
                             </div>
                         </div>
                     </div>

@@ -21,6 +21,8 @@ public class DashboardStats {
     private Map<String, Double> avgMarksByDepartment = new LinkedHashMap<>();
     private Map<String, Integer> gradeDistribution = new LinkedHashMap<>();
     private List<Student> recentStudents = new ArrayList<>();
+    private List<StudentAlert> topPerformers = new ArrayList<>();
+    private List<StudentAlert> lowAttendanceAlerts = new ArrayList<>();
 
     public int getTotalStudents() {
         return totalStudents;
@@ -108,5 +110,21 @@ public class DashboardStats {
 
     public void setRecentStudents(List<Student> recentStudents) {
         this.recentStudents = recentStudents;
+    }
+
+    public List<StudentAlert> getTopPerformers() {
+        return topPerformers;
+    }
+
+    public void setTopPerformers(List<StudentAlert> topPerformers) {
+        this.topPerformers = topPerformers;
+    }
+
+    public List<StudentAlert> getLowAttendanceAlerts() {
+        return lowAttendanceAlerts;
+    }
+
+    public void setLowAttendanceAlerts(List<StudentAlert> lowAttendanceAlerts) {
+        this.lowAttendanceAlerts = lowAttendanceAlerts;
     }
 }

@@ -4,6 +4,7 @@
 erDiagram
     ADMINS ||--o{ ATTENDANCE : "records (recorded_by)"
     ADMINS ||--o{ MARKS : "records (recorded_by)"
+    ADMINS ||--o{ ACTIVITY_LOGS : "performs"
     DEPARTMENTS ||--o{ STUDENTS : "enrolls"
     DEPARTMENTS ||--o{ SUBJECTS : "offers"
     STUDENTS ||--o{ ATTENDANCE : "has"
@@ -75,5 +76,15 @@ erDiagram
         decimal percentage
         varchar grade
         int recorded_by FK
+    }
+
+    ACTIVITY_LOGS {
+        int log_id PK
+        int admin_id FK
+        varchar action_type
+        varchar entity_type
+        varchar description
+        varchar ip_address
+        timestamp created_at
     }
 ```

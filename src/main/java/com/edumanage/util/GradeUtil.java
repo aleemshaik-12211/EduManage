@@ -1,10 +1,13 @@
 package com.edumanage.util;
 
+import com.edumanage.model.Mark;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 /**
- * Calculates percentage scores and academic letter grades consistently.
+ * Calculates percentage scores, letter grades, and 4.0-scale GPA consistently.
  */
 public final class GradeUtil {
 
@@ -35,5 +38,36 @@ public final class GradeUtil {
         if (pct >= 60.0) return "C";
         if (pct >= 50.0) return "D";
         return "F";
+    }
+
+    /**
+     * Maps a letter grade to a 4.0 GPA scale point.
+     */
+    public static double calculateGradePoint(String grade) {
+        if (grade == null) return 0.0;
+        return switch (grade.trim().toUpperCase()) {
+            case "A+" -> 4.0;
+            case "A" -> 3.7;
+            case "B+" -> 3.3;
+            case "B" -> 3.0;
+            case "C+" -> 2.5;
+            case "C" -> 2.0;
+            case "D" -> 1.0;
+            default -> 0.0;
+        };
+    }
+
+    /**
+     * Computes mean GPA (4.0 scale) across a student's recorded marks.
+     */
+    public static double calculateGpa(List<Mark> marks) {
+        if (marks == null || marks.isEmpty()) {
+            return 0.0;
+        }
+        double totalPoints = 0.0;
+        for (Mark m : marks) {
+            totalPoints += calculateGradePoint(m.getGrade());
+        }
+        return Math.round((totalPoints / marks.size()) * 100.0) / 100.0;
     }
 }

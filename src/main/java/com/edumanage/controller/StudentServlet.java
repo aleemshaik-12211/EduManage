@@ -8,6 +8,7 @@ import com.edumanage.service.AttendanceService;
 import com.edumanage.service.DepartmentService;
 import com.edumanage.service.MarksService;
 import com.edumanage.service.StudentService;
+import com.edumanage.util.GradeUtil;
 import com.edumanage.util.ValidationException;
 import com.edumanage.util.ValidationUtil;
 import jakarta.servlet.ServletException;
@@ -89,10 +90,12 @@ public class StudentServlet extends BaseServlet {
         try {
             if (isUpdate) {
                 studentService.updateStudent(student);
+                audit(req, "UPDATE_STUDENT", "STUDENT", "Updated student " + student.getRollNumber() + " (" + student.getFullName() + ")");
                 setFlashSuccess(req, "Student profile for " + student.getFullName() + " updated successfully.");
                 redirect(req, resp, "/students?action=view&id=" + student.getStudentId());
             } else {
                 int newId = studentService.createStudent(student);
+                audit(req, "CREATE_STUDENT", "STUDENT", "Enrolled student " + student.getRollNumber() + " (" + student.getFullName() + ")");
                 setFlashSuccess(req, "Student " + student.getFullName() + " enrolled successfully.");
                 redirect(req, resp, "/students?action=view&id=" + newId);
             }
@@ -176,6 +179,7 @@ public class StudentServlet extends BaseServlet {
             req.setAttribute("attendancePercentage", attendancePct);
             req.setAttribute("marks", marks);
             req.setAttribute("avgMarksPercentage", avgPercentage);
+            req.setAttribute("gpa", GradeUtil.calculateGpa(marks));
 
             req.getRequestDispatcher("/WEB-INF/views/student-profile.jsp").forward(req, resp);
         } catch (ValidationException ex) {
@@ -192,7 +196,9 @@ public class StudentServlet extends BaseServlet {
             return;
         }
         try {
+            Student existing = studentService.getStudentById(id);
             studentService.deleteStudent(id);
+            audit(req, "DELETE_STUDENT", "STUDENT", "Deleted student " + existing.getRollNumber() + " (" + existing.getFullName() + ")");
             setFlashSuccess(req, "Student record deleted successfully.");
         } catch (ValidationException ex) {
             setFlashError(req, ex.getMessage());

@@ -19,3 +19,4 @@ if defined MYSQL_HOME (
 echo EduManage servers stopped cleanly.
 timeout /t 2 >nul
 endlocal
+

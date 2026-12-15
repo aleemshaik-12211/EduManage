@@ -5,11 +5,12 @@ EduManage is a full-stack academic administration web application built with **J
 ## Key Features
 
 - **Administrator Authentication**: Session-based login with BCrypt password hashing (`jbcrypt`), route protection (`AuthFilter`), and cache-control headers.
-- **Executive Dashboard**: Real-time KPIs (total students, active students, departments, subjects, attendance rate, average exam score) and interactive Chart.js visualizations backed by live SQL aggregations.
-- **Student Lifecycle Management**: Full CRUD operations, profile view with attendance & marks summaries, duplicate email/roll-number prevention, server-side + client-side validation.
+- **Executive Dashboard**: Real-time KPIs (total students, active students, departments, subjects, attendance rate, average exam score), Top Academic Performers, Low Attendance Alerts (< 75%), and interactive Chart.js visualizations backed by live SQL aggregations.
+- **Student Lifecycle & Official Transcript**: Full CRUD operations, profile view with attendance/marks summaries, cumulative 4.0-scale GPA calculation, printable official transcript (`@media print`), duplicate email/roll-number prevention, and server-side + client-side validation.
 - **Search, Filtering, Sorting & Pagination**: Keyword search across name/roll/email, multi-criteria filtering (department, semester, status), column sorting, and paginated tables.
 - **Departments & Curriculum**: Department CRUD with referential-integrity protection and subject creation.
-- **Attendance & Marks Management**: Upsert attendance logs (`PRESENT`, `ABSENT`, `LATE`, `EXCUSED`) and exam marks (`INTERNAL`, `MIDTERM`, `FINAL`) with automatic percentage and letter-grade computation (`A+` through `F`).
+- **Single & Transactional Batch Attendance**: Individual attendance logs plus Batch Classroom Roll-Call saved atomically via JDBC transactions (`setAutoCommit(false)` + `executeBatch()`) and exam marks (`INTERNAL`, `MIDTERM`, `FINAL`) with automatic percentage and letter-grade computation (`A+` through `F`).
+- **Audit Trail & REST Health API**: Enterprise `activity_logs` audit trail (`/activity`) and live JSON endpoints (`/api/health`, `/api/dashboard`, `/api/students`) exposing MySQL latency and HikariCP pool telemetry.
 - **CSV Reports Center**: One-click UTF-8 CSV exports for student rosters, attendance logs, and academic results with spreadsheet formula-injection protection.
 - **Responsive SaaS UI & Theme Toggle**: Dark navy sidebar, mobile drawer navigation, toast notifications, delete confirmation modal, and persistent Light/Dark mode.
 

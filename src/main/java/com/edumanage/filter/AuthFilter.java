@@ -21,7 +21,9 @@ public class AuthFilter implements Filter {
 
     private static final Set<String> PUBLIC_PATHS = Set.of(
             "/login",
-            "/login.jsp"
+            "/login.jsp",
+            "/index.jsp",
+            "/api/health"
     );
 
     @Override

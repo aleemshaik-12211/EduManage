@@ -46,6 +46,7 @@ public class LoginServlet extends BaseServlet {
             newSession.setAttribute("admin", admin);
             newSession.setMaxInactiveInterval(30 * 60);
             newSession.setAttribute("flashSuccess", "Welcome back, " + admin.getFullName() + "!");
+            audit(req, "LOGIN", "ADMIN", "Administrator " + admin.getUsername() + " signed in");
             redirect(req, resp, "/dashboard");
         } catch (ValidationException ex) {
             req.setAttribute("error", ex.getMessage());

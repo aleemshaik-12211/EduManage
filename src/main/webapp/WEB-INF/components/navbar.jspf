@@ -14,6 +14,15 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
+        <a id="systemHealthBadge"
+           href="${pageContext.request.contextPath}/api/health"
+           target="_blank"
+           class="btn btn-outline-secondary btn-sm d-none d-xl-inline-flex align-items-center gap-2"
+           title="Live MySQL & HikariCP Health API (/api/health)">
+            <span id="healthStatusDot" class="rounded-circle bg-secondary" style="width: 8px; height: 8px;"></span>
+            <span id="healthStatusText" class="small">Checking DB...</span>
+        </a>
+
         <button id="themeToggleBtn"
                 type="button"
                 class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"

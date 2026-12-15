@@ -10,6 +10,7 @@ CREATE DATABASE IF NOT EXISTS edumanage_db
 USE edumanage_db;
 
 -- Drop tables in reverse dependency order for clean re-initialization
+DROP TABLE IF EXISTS activity_logs;
 DROP TABLE IF EXISTS marks;
 DROP TABLE IF EXISTS attendance;
 DROP TABLE IF EXISTS subjects;
@@ -170,6 +171,25 @@ CREATE INDEX idx_marks_exam_type ON marks (exam_type);
 CREATE INDEX idx_marks_grade     ON marks (grade);
 
 -- ============================================================================
+-- 7. ACTIVITY_LOGS TABLE (Enterprise Audit Trail)
+-- ============================================================================
+CREATE TABLE activity_logs (
+    log_id      INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id    INT          NULL,
+    action_type VARCHAR(40)  NOT NULL,
+    entity_type VARCHAR(40)  NOT NULL,
+    description VARCHAR(500) NOT NULL,
+    ip_address  VARCHAR(64)  NULL,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_activity_admin
+        FOREIGN KEY (admin_id) REFERENCES admins (admin_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE INDEX idx_activity_action  ON activity_logs (action_type);
+CREATE INDEX idx_activity_created ON activity_logs (created_at);
+
+-- ============================================================================
 -- SAMPLE DATA
 -- ============================================================================
 
@@ -267,3 +287,9 @@ INSERT INTO marks (student_id, subject_id, exam_type, marks_obtained, max_marks,
 (13, 9, 'FINAL',   93.50, 100.00, 'A+', 'Graduated with distinction',              1),
 (14,10, 'MIDTERM', 64.00, 100.00, 'C',  'Recommended extra practice',              1),
 (15, 3, 'FINAL',   77.00, 100.00, 'B+', 'Good kernel scheduling project',          1);
+
+-- Initial Audit Log Entries
+INSERT INTO activity_logs (admin_id, action_type, entity_type, description, ip_address) VALUES
+(1, 'SYSTEM_INIT',    'DATABASE',   'Initialized edumanage_db schema with 5 departments and 15 students', '127.0.0.1'),
+(1, 'BULK_ATTENDANCE','ATTENDANCE', 'Seeded initial multi-day attendance logs across departments',       '127.0.0.1'),
+(1, 'SAVE_MARKS',     'MARKS',      'Recorded initial midterm and final examination results',             '127.0.0.1');

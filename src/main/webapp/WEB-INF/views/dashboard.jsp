@@ -133,6 +133,105 @@
                 </div>
             </div>
 
+            <!-- Top Performers & Low-Attendance Alerts -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-6">
+                    <div class="edu-card h-100">
+                        <div class="edu-card-header">
+                            <div>
+                                <h2 class="h6 fw-bold mb-0"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Academic Performers</h2>
+                                <span class="text-muted small">Ranked by live average exam percentage</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table edu-table align-middle">
+                                <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Dept</th>
+                                    <th>Exams</th>
+                                    <th class="text-end">Avg Score</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <c:choose>
+                                    <c:when test="${empty stats.topPerformers}">
+                                        <tr><td colspan="4" class="text-center py-3 text-muted">No exam data yet.</td></tr>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <c:forEach var="tp" items="${stats.topPerformers}">
+                                            <tr>
+                                                <td>
+                                                    <a href="${pageContext.request.contextPath}/students?action=view&id=${tp.studentId}"
+                                                       class="fw-semibold text-decoration-none text-reset">
+                                                        <c:out value="${tp.fullName}"/>
+                                                    </a>
+                                                    <div class="small text-muted"><c:out value="${tp.rollNumber}"/></div>
+                                                </td>
+                                                <td><span class="badge badge-soft-neutral"><c:out value="${tp.departmentCode}"/></span></td>
+                                                <td class="small text-muted"><c:out value="${tp.detailText}"/></td>
+                                                <td class="text-end"><span class="badge badge-soft-success fw-bold"><c:out value="${tp.metricValue}"/>%</span></td>
+                                            </tr>
+                                        </c:forEach>
+                                    </c:otherwise>
+                                </c:choose>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="edu-card h-100">
+                        <div class="edu-card-header">
+                            <div>
+                                <h2 class="h6 fw-bold mb-0"><i class="bi bi-exclamation-diamond-fill text-danger me-2"></i>Low Attendance Alerts (&lt; 75%)</h2>
+                                <span class="text-muted small">Active students needing follow-up</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table edu-table align-middle">
+                                <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Dept</th>
+                                    <th>Logged</th>
+                                    <th class="text-end">Attendance</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <c:choose>
+                                    <c:when test="${empty stats.lowAttendanceAlerts}">
+                                        <tr>
+                                            <td colspan="4" class="text-center py-3 text-success">
+                                                <i class="bi bi-check-circle-fill me-1"></i>All active students meet the 75% threshold.
+                                            </td>
+                                        </tr>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <c:forEach var="la" items="${stats.lowAttendanceAlerts}">
+                                            <tr>
+                                                <td>
+                                                    <a href="${pageContext.request.contextPath}/students?action=view&id=${la.studentId}"
+                                                       class="fw-semibold text-decoration-none text-reset">
+                                                        <c:out value="${la.fullName}"/>
+                                                    </a>
+                                                    <div class="small text-muted"><c:out value="${la.rollNumber}"/></div>
+                                                </td>
+                                                <td><span class="badge badge-soft-neutral"><c:out value="${la.departmentCode}"/></span></td>
+                                                <td class="small text-muted"><c:out value="${la.detailText}"/></td>
+                                                <td class="text-end"><span class="badge badge-soft-danger fw-bold"><c:out value="${la.metricValue}"/>%</span></td>
+                                            </tr>
+                                        </c:forEach>
+                                    </c:otherwise>
+                                </c:choose>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Recent Enrollments -->
             <div class="edu-card">
                 <div class="edu-card-header">

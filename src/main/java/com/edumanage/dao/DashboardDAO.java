@@ -2,6 +2,7 @@ package com.edumanage.dao;
 
 import com.edumanage.model.DashboardStats;
 import com.edumanage.model.Student;
+import com.edumanage.model.StudentAlert;
 import com.edumanage.util.DBConnection;
 import com.edumanage.util.DataAccessException;
 
@@ -29,6 +30,8 @@ public class DashboardDAO {
             stats.setAvgMarksByDepartment(loadAvgMarksByDepartment(conn));
             stats.setGradeDistribution(loadGradeDistribution(conn));
             stats.setRecentStudents(loadRecentStudents(conn));
+            stats.setTopPerformers(loadTopPerformers(conn));
+            stats.setLowAttendanceAlerts(loadLowAttendanceAlerts(conn));
             return stats;
         } catch (SQLException ex) {
             throw new DataAccessException("Failed to load dashboard analytics", ex);
@@ -143,6 +146,60 @@ public class DashboardDAO {
                 s.setDepartmentCode(rs.getString("department_code"));
                 s.setDepartmentName(rs.getString("department_name"));
                 list.add(s);
+            }
+        }
+        return list;
+    }
+
+    private List<StudentAlert> loadTopPerformers(Connection conn) throws SQLException {
+        String sql = "SELECT s.student_id, s.roll_number, CONCAT(s.first_name, ' ', s.last_name) AS full_name, "
+                + "d.department_code, ROUND(AVG(m.percentage), 1) AS avg_pct, COUNT(m.mark_id) AS exam_count "
+                + "FROM students s "
+                + "JOIN departments d ON s.department_id = d.department_id "
+                + "JOIN marks m ON s.student_id = m.student_id "
+                + "GROUP BY s.student_id, s.roll_number, s.first_name, s.last_name, d.department_code "
+                + "ORDER BY avg_pct DESC, exam_count DESC LIMIT 5";
+        List<StudentAlert> list = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                StudentAlert alert = new StudentAlert();
+                alert.setStudentId(rs.getInt("student_id"));
+                alert.setRollNumber(rs.getString("roll_number"));
+                alert.setFullName(rs.getString("full_name"));
+                alert.setDepartmentCode(rs.getString("department_code"));
+                alert.setMetricValue(rs.getDouble("avg_pct"));
+                alert.setDetailText(rs.getInt("exam_count") + " exam(s)");
+                list.add(alert);
+            }
+        }
+        return list;
+    }
+
+    private List<StudentAlert> loadLowAttendanceAlerts(Connection conn) throws SQLException {
+        String sql = "SELECT s.student_id, s.roll_number, CONCAT(s.first_name, ' ', s.last_name) AS full_name, "
+                + "d.department_code, "
+                + "ROUND(AVG(CASE WHEN a.status IN ('PRESENT', 'LATE') THEN 100.0 ELSE 0.0 END), 1) AS att_pct, "
+                + "COUNT(a.attendance_id) AS total_sessions "
+                + "FROM students s "
+                + "JOIN departments d ON s.department_id = d.department_id "
+                + "JOIN attendance a ON s.student_id = a.student_id "
+                + "WHERE s.status = 'ACTIVE' "
+                + "GROUP BY s.student_id, s.roll_number, s.first_name, s.last_name, d.department_code "
+                + "HAVING att_pct < 75.0 "
+                + "ORDER BY att_pct ASC, total_sessions DESC LIMIT 5";
+        List<StudentAlert> list = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                StudentAlert alert = new StudentAlert();
+                alert.setStudentId(rs.getInt("student_id"));
+                alert.setRollNumber(rs.getString("roll_number"));
+                alert.setFullName(rs.getString("full_name"));
+                alert.setDepartmentCode(rs.getString("department_code"));
+                alert.setMetricValue(rs.getDouble("att_pct"));
+                alert.setDetailText(rs.getInt("total_sessions") + " session(s)");
+                list.add(alert);
             }
         }
         return list;

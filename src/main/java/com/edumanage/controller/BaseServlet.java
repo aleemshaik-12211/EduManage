@@ -1,6 +1,7 @@
 package com.edumanage.controller;
 
 import com.edumanage.model.Admin;
+import com.edumanage.service.ActivityLogService;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,6 +13,11 @@ import java.io.IOException;
  * Shared helper base class for EduManage servlet controllers.
  */
 public abstract class BaseServlet extends HttpServlet {
+    private final ActivityLogService activityLogService = new ActivityLogService();
+
+    protected void audit(HttpServletRequest req, String actionType, String entityType, String description) {
+        activityLogService.record(getCurrentAdminId(req), actionType, entityType, description, req.getRemoteAddr());
+    }
 
     protected Admin getCurrentAdmin(HttpServletRequest req) {
         HttpSession session = req.getSession(false);

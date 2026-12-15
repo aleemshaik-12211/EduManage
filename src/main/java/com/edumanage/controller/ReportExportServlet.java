@@ -74,6 +74,7 @@ public class ReportExportServlet extends BaseServlet {
         }
 
         String filename = filePrefix + "-" + LocalDate.now() + ".csv";
+        audit(req, "EXPORT_CSV", "REPORT", "Exported " + filename);
         resp.setContentType("text/csv; charset=UTF-8");
         resp.setHeader("Content-Disposition", "attachment; filename=\"" + filename + "\"");
 

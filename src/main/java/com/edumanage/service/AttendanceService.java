@@ -69,6 +69,27 @@ public class AttendanceService {
         attendanceDAO.upsert(attendance);
     }
 
+    public int saveBulkAttendance(List<Attendance> entries) {
+        if (entries == null || entries.isEmpty()) {
+            throw new ValidationException("Select at least one student to record bulk attendance.");
+        }
+        for (Attendance attendance : entries) {
+            if (attendance.getSubjectId() <= 0 || subjectDAO.findById(attendance.getSubjectId()).isEmpty()) {
+                throw new ValidationException("Please select a valid subject.");
+            }
+            if (attendance.getAttendanceDate() == null) {
+                throw new ValidationException("Attendance date is required.");
+            }
+            String status = ValidationUtil.trimToNull(attendance.getStatus());
+            if (!ValidationUtil.isValidEnum(status, VALID_STATUSES)) {
+                throw new ValidationException("Attendance status must be PRESENT, ABSENT, LATE, or EXCUSED.");
+            }
+            attendance.setStatus(status.toUpperCase());
+            attendance.setRemarks(ValidationUtil.trimToNull(attendance.getRemarks()));
+        }
+        return attendanceDAO.upsertBatch(entries);
+    }
+
     public void deleteAttendance(int attendanceId) {
         if (!attendanceDAO.delete(attendanceId)) {
             throw new ValidationException("Attendance record not found.");

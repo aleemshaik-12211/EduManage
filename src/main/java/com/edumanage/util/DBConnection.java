@@ -2,11 +2,15 @@ package com.edumanage.util;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import com.zaxxer.hikari.HikariPoolMXBean;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Centralized HikariCP database connection manager for MySQL 8.
@@ -73,6 +77,39 @@ public final class DBConnection {
         } catch (Exception ex) {
             return false;
         }
+    }
+
+    /**
+     * Returns live database connectivity, server metadata, and HikariCP pool metrics.
+     */
+    public static Map<String, Object> getHealthSnapshot() {
+        Map<String, Object> info = new LinkedHashMap<>();
+        long startNs = System.nanoTime();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT 1");
+             ResultSet rs = ps.executeQuery()) {
+            boolean ok = rs.next() && rs.getInt(1) == 1;
+            long latencyMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
+            DatabaseMetaData meta = conn.getMetaData();
+            info.put("databaseConnected", ok);
+            info.put("latencyMs", latencyMs);
+            info.put("databaseProduct", meta.getDatabaseProductName() + " " + meta.getDatabaseProductVersion());
+        } catch (Exception ex) {
+            info.put("databaseConnected", false);
+            info.put("error", ex.getMessage());
+        }
+
+        HikariDataSource ds = dataSource;
+        if (ds != null && ds.getHikariPoolMXBean() != null) {
+            HikariPoolMXBean pool = ds.getHikariPoolMXBean();
+            info.put("poolName", ds.getPoolName());
+            info.put("activeConnections", pool.getActiveConnections());
+            info.put("idleConnections", pool.getIdleConnections());
+            info.put("totalConnections", pool.getTotalConnections());
+            info.put("maxPoolSize", ds.getMaximumPoolSize());
+        }
+        info.put("javaVersion", System.getProperty("java.version"));
+        return info;
     }
 
     /**

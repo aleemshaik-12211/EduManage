@@ -54,6 +54,7 @@ public class MarksServlet extends BaseServlet {
                     throw new ValidationException("Invalid marks ID.");
                 }
                 marksService.deleteMark(id);
+                audit(req, "DELETE_MARKS", "MARKS", "Deleted marks entry ID " + id);
                 setFlashSuccess(req, "Marks entry deleted.");
             } else {
                 Mark mark = new Mark();
@@ -69,6 +70,8 @@ public class MarksServlet extends BaseServlet {
                 mark.setRecordedBy(getCurrentAdminId(req));
 
                 marksService.saveMark(mark);
+                audit(req, "SAVE_MARKS", "MARKS",
+                        "Saved " + mark.getExamType() + " marks (" + mark.getPercentage() + "% / " + mark.getGrade() + ") for student #" + mark.getStudentId());
                 setFlashSuccess(req, "Marks saved! Calculated grade: " + mark.getGrade()
                         + " (" + mark.getPercentage() + "%).");
             }

@@ -45,6 +45,11 @@
             <i class="bi bi-file-earmark-spreadsheet-fill"></i>
             <span>Reports &amp; Export</span>
         </a>
+        <a href="${pageContext.request.contextPath}/activity"
+           class="sidebar-link ${activeNav eq 'activity' ? 'active' : ''}">
+            <i class="bi bi-journal-text"></i>
+            <span>Audit Trail</span>
+        </a>
     </nav>
 
     <div class="sidebar-footer">

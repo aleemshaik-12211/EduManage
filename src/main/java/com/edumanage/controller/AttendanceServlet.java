@@ -14,9 +14,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Handles attendance recording, filtering, and deletion.
+ * Handles individual and transactional batch attendance recording, filtering, and deletion.
  */
 @WebServlet("/attendance")
 public class AttendanceServlet extends BaseServlet {
@@ -58,7 +60,10 @@ public class AttendanceServlet extends BaseServlet {
                     throw new ValidationException("Invalid attendance ID.");
                 }
                 attendanceService.deleteAttendance(id);
+                audit(req, "DELETE_ATTENDANCE", "ATTENDANCE", "Deleted attendance log ID " + id);
                 setFlashSuccess(req, "Attendance record removed.");
+            } else if ("bulk".equalsIgnoreCase(action)) {
+                handleBulkAttendance(req);
             } else {
                 Attendance a = new Attendance();
                 Integer studentId = ValidationUtil.parseIntOrNull(req.getParameter("studentId"));
@@ -71,6 +76,8 @@ public class AttendanceServlet extends BaseServlet {
                 a.setRecordedBy(getCurrentAdminId(req));
 
                 attendanceService.saveAttendance(a);
+                audit(req, "SAVE_ATTENDANCE", "ATTENDANCE",
+                        "Saved " + a.getStatus() + " for student #" + a.getStudentId() + " on " + a.getAttendanceDate());
                 setFlashSuccess(req, "Attendance saved for " + a.getAttendanceDate() + ".");
             }
         } catch (ValidationException ex) {
@@ -78,5 +85,39 @@ public class AttendanceServlet extends BaseServlet {
         }
 
         redirect(req, resp, "/attendance");
+    }
+
+    private void handleBulkAttendance(HttpServletRequest req) {
+        Integer subjectId = ValidationUtil.parseIntOrNull(req.getParameter("subjectId"));
+        Date date = ValidationUtil.parseDateOrNull(req.getParameter("attendanceDate"));
+        String[] studentIds = req.getParameterValues("studentIds");
+
+        if (studentIds == null || studentIds.length == 0) {
+            throw new ValidationException("Please select at least one student for bulk roll-call.");
+        }
+
+        List<Attendance> batch = new ArrayList<>();
+        Integer adminId = getCurrentAdminId(req);
+        for (String rawId : studentIds) {
+            Integer sid = ValidationUtil.parseIntOrNull(rawId);
+            if (sid == null) continue;
+            String stStatus = req.getParameter("status_" + sid);
+            if (ValidationUtil.isBlank(stStatus)) {
+                stStatus = "PRESENT";
+            }
+            Attendance entry = new Attendance();
+            entry.setStudentId(sid);
+            entry.setSubjectId(subjectId != null ? subjectId : 0);
+            entry.setAttendanceDate(date);
+            entry.setStatus(stStatus);
+            entry.setRemarks("Batch roll-call");
+            entry.setRecordedBy(adminId);
+            batch.add(entry);
+        }
+
+        int savedCount = attendanceService.saveBulkAttendance(batch);
+        audit(req, "BULK_ATTENDANCE", "ATTENDANCE",
+                "Transactional batch roll-call saved " + savedCount + " record(s) for subject #" + subjectId + " on " + date);
+        setFlashSuccess(req, "Batch attendance saved in a transaction for " + savedCount + " student(s).");
     }
 }

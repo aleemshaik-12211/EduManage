@@ -49,21 +49,26 @@ public class DepartmentServlet extends BaseServlet {
             if ("create".equalsIgnoreCase(action)) {
                 Department dept = bindDepartment(req, false);
                 departmentService.createDepartment(dept);
+                audit(req, "CREATE_DEPARTMENT", "DEPARTMENT", "Created department " + dept.getDepartmentCode() + " - " + dept.getDepartmentName());
                 setFlashSuccess(req, "Department '" + dept.getDepartmentName() + "' added.");
             } else if ("update".equalsIgnoreCase(action)) {
                 Department dept = bindDepartment(req, true);
                 departmentService.updateDepartment(dept);
+                audit(req, "UPDATE_DEPARTMENT", "DEPARTMENT", "Updated department " + dept.getDepartmentCode() + " - " + dept.getDepartmentName());
                 setFlashSuccess(req, "Department '" + dept.getDepartmentName() + "' updated.");
             } else if ("delete".equalsIgnoreCase(action)) {
                 Integer id = ValidationUtil.parseIntOrNull(req.getParameter("id"));
                 if (id == null) {
                     throw new ValidationException("Invalid department ID.");
                 }
+                Department existing = departmentService.getById(id);
                 departmentService.deleteDepartment(id);
+                audit(req, "DELETE_DEPARTMENT", "DEPARTMENT", "Deleted department " + existing.getDepartmentCode());
                 setFlashSuccess(req, "Department deleted successfully.");
             } else if ("createSubject".equalsIgnoreCase(action)) {
                 Subject subject = bindSubject(req);
                 subjectService.createSubject(subject);
+                audit(req, "CREATE_SUBJECT", "SUBJECT", "Added subject " + subject.getSubjectCode() + " - " + subject.getSubjectName());
                 setFlashSuccess(req, "Subject '" + subject.getSubjectCode() + "' added.");
             } else {
                 setFlashError(req, "Unsupported department operation.");

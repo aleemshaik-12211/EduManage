@@ -1,9 +1,12 @@
 package com.edumanage;
 
+import com.edumanage.model.Mark;
 import com.edumanage.util.GradeUtil;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,5 +31,15 @@ class GradeUtilTest {
     void zeroMaxMarksThrows() {
         assertThrows(IllegalArgumentException.class,
                 () -> GradeUtil.calculatePercentage(BigDecimal.TEN, BigDecimal.ZERO));
+    }
+
+    @Test
+    void computesGpaOnFourPointScale() {
+        Mark m1 = new Mark();
+        m1.setGrade("A+");
+        Mark m2 = new Mark();
+        m2.setGrade("B");
+        assertEquals(3.5, GradeUtil.calculateGpa(Arrays.asList(m1, m2)));
+        assertEquals(0.0, GradeUtil.calculateGpa(Collections.emptyList()));
     }
 }
