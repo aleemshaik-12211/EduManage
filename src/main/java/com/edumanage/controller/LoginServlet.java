@@ -15,7 +15,7 @@ import java.io.IOException;
 /**
  * Handles administrator login screen rendering and authentication.
  */
-@WebServlet(urlPatterns = {"/login", "/"})
+@WebServlet("/login")
 public class LoginServlet extends BaseServlet {
     private final AuthService authService = new AuthService();
 

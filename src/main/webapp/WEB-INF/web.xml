@@ -8,7 +8,7 @@
     <display-name>EduManage Student Management System</display-name>
 
     <welcome-file-list>
-        <welcome-file>login</welcome-file>
+        <welcome-file>index.jsp</welcome-file>
         <welcome-file>login.jsp</welcome-file>
     </welcome-file-list>
 
